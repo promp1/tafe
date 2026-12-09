@@ -58,11 +58,11 @@ footer{border-top:1px solid var(--line);padding:24px 16px;text-align:center;font
 <div class="view" id="v-inicio">
 <div class="hero">
 <h1>Encuentra todo lo que necesitas para tu boda</h1>
-<p>Salones, quintas y proveedores de todo el país.</p>
+<p>Salones, quintas y proveedores de toda la Argentina.</p>
 <form class="search" id="f-hero">
 <select id="h-tipo" aria-label="Qué buscas"><option value="lugares">Lugares de boda</option><option value="proveedores">Proveedores</option></select>
-<select id="h-est" aria-label="Estado o provincia"></select>
-<input id="h-loc" placeholder="Localidad" aria-label="Localidad">
+<select id="h-est" aria-label="Provincia"></select>
+<input id="h-loc" list="dl-h" placeholder="Localidad" aria-label="Localidad"><datalist id="dl-h"></datalist>
 <button class="btn">Buscar</button>
 </form>
 </div>
@@ -73,8 +73,8 @@ footer{border-top:1px solid var(--line);padding:24px 16px;text-align:center;font
 <h2 id="l-titulo"></h2>
 <div class="filters">
 <select id="f-cat" aria-label="Categoría"></select>
-<select id="f-est" aria-label="Estado o provincia"></select>
-<input id="f-loc" placeholder="Localidad" aria-label="Localidad">
+<select id="f-est" aria-label="Provincia"></select>
+<input id="f-loc" list="dl-f" placeholder="Localidad" aria-label="Localidad"><datalist id="dl-f"></datalist>
 </div>
 <div class="grid" id="res"></div>
 </div>
@@ -102,8 +102,8 @@ footer{border-top:1px solid var(--line);padding:24px 16px;text-align:center;font
 <label for="p-tipo">Tipo</label><select id="p-tipo"><option value="proveedor">Proveedor</option><option value="lugar">Lugar (salón, quinta, espacio)</option></select>
 <label for="p-cat">Categoría</label><select id="p-cat"></select>
 <label for="p-nombre">Nombre del negocio</label><input id="p-nombre" required maxlength="120">
-<label for="p-est">Estado o provincia</label><input id="p-est" list="dl" required maxlength="80"><datalist id="dl"></datalist>
-<label for="p-loc">Localidad</label><input id="p-loc" required maxlength="80">
+<label for="p-est">Provincia</label><select id="p-est" required></select>
+<label for="p-loc">Localidad</label><input id="p-loc" list="dl-p" required maxlength="80"><datalist id="dl-p"></datalist>
 <label for="p-tel">Teléfono</label><input id="p-tel" type="tel" maxlength="30">
 <label for="p-desc">Descripción</label><textarea id="p-desc" rows="4" maxlength="1500"></textarea>
 <label for="p-foto">Foto (JPG, PNG o WebP, máx. 2 MB)</label><input id="p-foto" type="file" accept="image/jpeg,image/png,image/webp">
@@ -126,7 +126,8 @@ const SUPABASE_KEY='sb_publishable_kxqGXvqXi-Ki8mN8PKCjLQ_SI7dldvP';
 
 const ok=!SUPABASE_URL.startsWith('PEGA');
 const sb=ok?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
-const ESTADOS="Aguascalientes,Baja California,Baja California Sur,Campeche,Chiapas,Chihuahua,Ciudad de México,Coahuila,Colima,Durango,Guanajuato,Guerrero,Hidalgo,Jalisco,México,Michoacán,Morelos,Nayarit,Nuevo León,Oaxaca,Puebla,Querétaro,Quintana Roo,San Luis Potosí,Sinaloa,Sonora,Tabasco,Tamaulipas,Tlaxcala,Veracruz,Yucatán,Zacatecas".split(',');
+const LOCS=Object.fromEntries("Buenos Aires:La Plata|Mar del Plata|Bahía Blanca|Tandil|Pilar|Tigre|Nordelta|San Isidro|Quilmes|Lomas de Zamora|Escobar|Cañuelas|Luján|Mercedes|Olavarría|Junín|San Nicolás|Pinamar|Villa Gesell;Ciudad Autónoma de Buenos Aires:Palermo|Recoleta|Belgrano|Núñez|Puerto Madero|Caballito|San Telmo|Villa Urquiza;Catamarca:San Fernando del Valle de Catamarca|Belén|Tinogasta|Andalgalá|Santa María;Chaco:Resistencia|Barranqueras|Presidencia Roque Sáenz Peña|Villa Ángela|Charata;Chubut:Rawson|Comodoro Rivadavia|Trelew|Puerto Madryn|Esquel|Gaiman;Córdoba:Córdoba|Villa Carlos Paz|Río Cuarto|Alta Gracia|Villa María|La Falda|Cosquín|Mina Clavero|San Francisco;Corrientes:Corrientes|Goya|Paso de los Libres|Mercedes|Esquina|Ituzaingó;Entre Ríos:Paraná|Concordia|Gualeguaychú|Concepción del Uruguay|Colón|Victoria;Formosa:Formosa|Clorinda|Pirané;Jujuy:San Salvador de Jujuy|Palpalá|Humahuaca|Tilcara|San Pedro;La Pampa:Santa Rosa|General Pico|Toay;La Rioja:La Rioja|Chilecito|Chamical;Mendoza:Mendoza|Godoy Cruz|Luján de Cuyo|Maipú|San Rafael|Tunuyán|San Martín|Malargüe;Misiones:Posadas|Oberá|Puerto Iguazú|Eldorado|San Ignacio;Neuquén:Neuquén|San Martín de los Andes|Villa La Angostura|Junín de los Andes|Plottier|Centenario;Río Negro:Viedma|San Carlos de Bariloche|General Roca|Cipolletti|El Bolsón|Villa Regina;Salta:Salta|San Lorenzo|Cafayate|Orán|Tartagal;San Juan:San Juan|Rivadavia|Chimbas|Pocito|Caucete;San Luis:San Luis|Villa Mercedes|Merlo|La Punta;Santa Cruz:Río Gallegos|El Calafate|Caleta Olivia|Puerto Deseado|El Chaltén;Santa Fe:Santa Fe|Rosario|Rafaela|Venado Tuerto|Reconquista|Santo Tomé|Funes;Santiago del Estero:Santiago del Estero|La Banda|Termas de Río Hondo|Frías;Tierra del Fuego:Ushuaia|Río Grande|Tolhuin;Tucumán:San Miguel de Tucumán|Yerba Buena|Tafí del Valle|Concepción|Banda del Río Salí|Famaillá".split(";").map(x=>{const[p,l]=x.split(":");return[p,l.split("|")]}));
+const PROVS=Object.keys(LOCS);
 const CATS={lugar:['Salón','Quinta','Hacienda','Jardín','Playa','Hotel','Otro'],proveedor:['Fotógrafos','Música','Catering','Florerías','Pasteles','Invitaciones','Wedding planner','Vestidos y trajes','Otro']};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -134,9 +135,11 @@ const opts=(a,first)=>(first?'<option value="">'+first+'</option>':'')+a.map(x=>
 const msg=(id,t)=>{$(id).textContent=t};
 let user=null,tipo='proveedor',filt={},mine=[],timer;
 
-$('h-est').innerHTML=opts(ESTADOS,'Todo el país');
-$('f-est').innerHTML=opts(ESTADOS,'Todo el país');
-$('dl').innerHTML=ESTADOS.map(x=>'<option value="'+esc(x)+'">').join('');
+$('h-est').innerHTML=opts(PROVS,'Toda la Argentina');
+$('f-est').innerHTML=opts(PROVS,'Toda la Argentina');
+$('p-est').innerHTML=opts(PROVS,'Elegí tu provincia');
+const setLoc=(p,d)=>{$(d).innerHTML=(LOCS[$(p).value]||[]).map(x=>'<option value="'+esc(x)+'">').join('')};
+[['h-est','dl-h'],['f-est','dl-f'],['p-est','dl-p']].forEach(([p,d])=>$(p).addEventListener('change',()=>setLoc(p,d)));
 $('chips').innerHTML=CATS.proveedor.map(c=>'<button class="chip" data-c="'+esc(c)+'">'+esc(c)+'</button>').join('');
 $('warn').hidden=ok;
 
@@ -151,7 +154,7 @@ function route(){
     tipo=h==='lugares'?'lugar':'proveedor';
     $('l-titulo').textContent=h==='lugares'?'Salones, quintas y espacios':'Proveedores';
     $('f-cat').innerHTML=opts(CATS[tipo],'Todas las categorías');
-    $('f-cat').value=filt.cat||'';$('f-est').value=filt.est||'';$('f-loc').value=filt.loc||'';
+    $('f-cat').value=filt.cat||'';$('f-est').value=filt.est||'';$('f-loc').value=filt.loc||'';setLoc('f-est','dl-f');
     filt={};load();
   }
   if(v==='panel'){$('p-mail').textContent=user.email;fillCat();resetForm();loadMine()}
@@ -193,7 +196,7 @@ if(sb)sb.auth.onAuthStateChange((_e,s)=>{user=s?s.user:null;$('auth-btn').textCo
 // Panel
 function fillCat(v){$('p-cat').innerHTML=opts(CATS[$('p-tipo').value]);if(v)$('p-cat').value=v}
 $('p-tipo').onchange=()=>fillCat();
-function resetForm(){$('f-ficha').reset();$('p-id').value='';$('p-foto-url').value='';$('p-titulo').textContent='Nueva ficha';fillCat()}
+function resetForm(){$('f-ficha').reset();$('p-id').value='';$('p-foto-url').value='';$('p-titulo').textContent='Nueva ficha';fillCat();setLoc('p-est','dl-p')}
 $('p-new').onclick=()=>{resetForm();msg('p-msg','')};
 async function loadMine(){
   const {data}=await sb.from('fichas').select('*').eq('user_id',user.id).order('creado',{ascending:false});
@@ -202,7 +205,7 @@ async function loadMine(){
 }
 $('mine').onclick=async e=>{
   const ed=e.target.dataset.e,de=e.target.dataset.d;
-  if(ed){const f=mine.find(x=>x.id===ed);$('p-id').value=f.id;$('p-tipo').value=f.tipo;fillCat(f.categoria);$('p-nombre').value=f.nombre;$('p-est').value=f.provincia;$('p-loc').value=f.localidad;$('p-tel').value=f.telefono||'';$('p-desc').value=f.descripcion||'';$('p-foto-url').value=f.foto_url||'';$('p-titulo').textContent='Editar ficha';scrollTo(0,0)}
+  if(ed){const f=mine.find(x=>x.id===ed);$('p-id').value=f.id;$('p-tipo').value=f.tipo;fillCat(f.categoria);$('p-nombre').value=f.nombre;$('p-est').value=f.provincia;setLoc('p-est','dl-p');$('p-loc').value=f.localidad;$('p-tel').value=f.telefono||'';$('p-desc').value=f.descripcion||'';$('p-foto-url').value=f.foto_url||'';$('p-titulo').textContent='Editar ficha';scrollTo(0,0)}
   if(de&&confirm('¿Eliminar esta ficha?')){await sb.from('fichas').delete().eq('id',de);loadMine()}
 };
 $('f-ficha').onsubmit=async e=>{
