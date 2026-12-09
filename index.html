@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nuestra Boda – Directorio de proveedores</title>
+<style>
+:root{--bg:#fffaf7;--surface:#fff;--ink:#2b2326;--muted:#6f6266;--accent:#b8456b;--accent-ink:#fff;--sage:#e6eee6;--line:#eadfdc;--blush:#f8e3e8}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1618;--surface:#262022;--ink:#f4eceb;--muted:#b3a5a8;--accent:#e07a9c;--accent-ink:#1b1618;--sage:#243026;--line:#3a3033;--blush:#3a2530}}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,serif;line-height:1.5}
+h1,h2,h3{font-weight:600;line-height:1.2;margin:0 0 .4em}
+p{margin:0 0 .8em;color:var(--muted);font-family:system-ui,sans-serif}
+a{color:inherit}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:12px;padding:10px 16px;max-width:1100px;margin:auto}
+.logo{font-size:1.25rem;font-style:italic;color:var(--accent);text-decoration:none;white-space:nowrap}
+nav{display:flex;gap:4px;flex:1;font:.9rem system-ui,sans-serif}
+nav a{padding:6px 10px;text-decoration:none;border-radius:999px}
+nav a:hover{background:var(--blush)}
+.btn{display:inline-block;background:var(--accent);color:var(--accent-ink);border:1px solid var(--accent);border-radius:999px;padding:10px 18px;font:600 .95rem system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn:disabled{opacity:.6}
+main{max-width:1100px;margin:auto;padding:0 16px 40px}
+.hero{background:linear-gradient(135deg,var(--blush),var(--sage));border-radius:20px;padding:28px 18px;margin:16px 0;text-align:center}
+.hero h1{font-size:clamp(1.6rem,6vw,2.6rem)}
+.search{display:grid;gap:8px;max-width:760px;margin:16px auto 0}
+@media(min-width:700px){.search{grid-template-columns:1fr 1fr 1fr auto}}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:1rem system-ui,sans-serif}
+label{display:block;font:600 .85rem system-ui,sans-serif;margin:10px 0 4px}
+section{margin:28px 0}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.card .body{padding:14px}
+.ph{height:150px;background:linear-gradient(135deg,var(--blush),var(--sage));display:grid;place-items:center;font-size:2rem}
+.ph img{width:100%;height:100%;object-fit:cover}
+.tag{font:600 .7rem system-ui,sans-serif;letter-spacing:.06em;color:var(--accent);text-transform:uppercase}
+.meta{font:.85rem system-ui,sans-serif;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font:.9rem system-ui,sans-serif;cursor:pointer;color:var(--ink)}
+.filters{display:grid;gap:8px;margin-bottom:16px}
+@media(min-width:700px){.filters{grid-template-columns:1fr 1fr 1fr}}
+.box{max-width:480px;margin:auto;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px}
+.msg{min-height:1.4em;font:.9rem system-ui,sans-serif;color:var(--accent);margin-top:8px}
+.warn{background:var(--blush);padding:10px 16px;text-align:center;font:.9rem system-ui,sans-serif}
+footer{border-top:1px solid var(--line);padding:24px 16px;text-align:center;font:.85rem system-ui,sans-serif;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="warn" id="warn" hidden>Falta conectar Supabase: pega tu URL y tu clave pública al inicio del script.</div>
+<header><div class="bar">
+<a class="logo" href="#inicio">Nuestra Boda</a>
+<nav><a href="#lugares">Lugares</a><a href="#proveedores">Proveedores</a></nav>
+<a class="btn ghost" id="auth-btn" href="#entrar">Entrar</a>
+</div></header>
+<main>
+
+<div class="view" id="v-inicio">
+<div class="hero">
+<h1>Encuentra todo lo que necesitas para tu boda</h1>
+<p>Salones, quintas y proveedores de todo el país.</p>
+<form class="search" id="f-hero">
+<select id="h-tipo" aria-label="Qué buscas"><option value="lugares">Lugares de boda</option><option value="proveedores">Proveedores</option></select>
+<select id="h-est" aria-label="Estado o provincia"></select>
+<input id="h-loc" placeholder="Localidad" aria-label="Localidad">
+<button class="btn">Buscar</button>
+</form>
+</div>
+<section><h2>Proveedores por categoría</h2><div class="chips" id="chips"></div></section>
+</div>
+
+<div class="view" id="v-lista" hidden>
+<h2 id="l-titulo"></h2>
+<div class="filters">
+<select id="f-cat" aria-label="Categoría"></select>
+<select id="f-est" aria-label="Estado o provincia"></select>
+<input id="f-loc" placeholder="Localidad" aria-label="Localidad">
+</div>
+<div class="grid" id="res"></div>
+</div>
+
+<div class="view" id="v-entrar" hidden>
+<div class="box">
+<h2>Entrar o crear cuenta</h2>
+<p>Los proveedores se registran aquí para publicar su ficha.</p>
+<form id="f-auth">
+<label for="a-mail">Correo</label><input id="a-mail" type="email" required autocomplete="email">
+<label for="a-pass">Contraseña (mínimo 8 caracteres)</label><input id="a-pass" type="password" required minlength="8" autocomplete="current-password">
+<p style="margin-top:14px"><button class="btn" id="a-in">Entrar</button> <button type="button" class="btn ghost" id="a-up">Crear cuenta</button></p>
+<div class="msg" id="a-msg"></div>
+</form>
+</div>
+</div>
+
+<div class="view" id="v-panel" hidden>
+<h2>Mi panel</h2>
+<p><span id="p-mail"></span> · <a href="#" id="p-out">Cerrar sesión</a></p>
+<div class="box" style="max-width:640px;margin:0 0 24px">
+<h3 id="p-titulo">Nueva ficha</h3>
+<form id="f-ficha">
+<input type="hidden" id="p-id"><input type="hidden" id="p-foto-url">
+<label for="p-tipo">Tipo</label><select id="p-tipo"><option value="proveedor">Proveedor</option><option value="lugar">Lugar (salón, quinta, espacio)</option></select>
+<label for="p-cat">Categoría</label><select id="p-cat"></select>
+<label for="p-nombre">Nombre del negocio</label><input id="p-nombre" required maxlength="120">
+<label for="p-est">Estado o provincia</label><input id="p-est" list="dl" required maxlength="80"><datalist id="dl"></datalist>
+<label for="p-loc">Localidad</label><input id="p-loc" required maxlength="80">
+<label for="p-tel">Teléfono</label><input id="p-tel" type="tel" maxlength="30">
+<label for="p-desc">Descripción</label><textarea id="p-desc" rows="4" maxlength="1500"></textarea>
+<label for="p-foto">Foto (JPG, PNG o WebP, máx. 2 MB)</label><input id="p-foto" type="file" accept="image/jpeg,image/png,image/webp">
+<p style="margin-top:14px"><button class="btn" id="p-save">Guardar</button> <button type="button" class="btn ghost" id="p-new">Nueva</button></p>
+<div class="msg" id="p-msg"></div>
+</form>
+</div>
+<h3>Mis fichas</h3>
+<div class="grid" id="mine"></div>
+</div>
+
+</main>
+<footer>© 2026 Nuestra Boda</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// 1) PEGA AQUÍ tus datos de Supabase (Project Settings > API)
+const SUPABASE_URL='https://pxqdgbvzxcphdbqahseo.supabase.co';
+const SUPABASE_KEY='sb_publishable_kxqGXvqXi-Ki8mN8PKCjLQ_SI7dldvP';
+
+const ok=!SUPABASE_URL.startsWith('PEGA');
+const sb=ok?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
+const ESTADOS="Aguascalientes,Baja California,Baja California Sur,Campeche,Chiapas,Chihuahua,Ciudad de México,Coahuila,Colima,Durango,Guanajuato,Guerrero,Hidalgo,Jalisco,México,Michoacán,Morelos,Nayarit,Nuevo León,Oaxaca,Puebla,Querétaro,Quintana Roo,San Luis Potosí,Sinaloa,Sonora,Tabasco,Tamaulipas,Tlaxcala,Veracruz,Yucatán,Zacatecas".split(',');
+const CATS={lugar:['Salón','Quinta','Hacienda','Jardín','Playa','Hotel','Otro'],proveedor:['Fotógrafos','Música','Catering','Florerías','Pasteles','Invitaciones','Wedding planner','Vestidos y trajes','Otro']};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const opts=(a,first)=>(first?'<option value="">'+first+'</option>':'')+a.map(x=>'<option>'+esc(x)+'</option>').join('');
+const msg=(id,t)=>{$(id).textContent=t};
+let user=null,tipo='proveedor',filt={},mine=[],timer;
+
+$('h-est').innerHTML=opts(ESTADOS,'Todo el país');
+$('f-est').innerHTML=opts(ESTADOS,'Todo el país');
+$('dl').innerHTML=ESTADOS.map(x=>'<option value="'+esc(x)+'">').join('');
+$('chips').innerHTML=CATS.proveedor.map(c=>'<button class="chip" data-c="'+esc(c)+'">'+esc(c)+'</button>').join('');
+$('warn').hidden=ok;
+
+function route(){
+  let h=(location.hash||'#inicio').slice(1);
+  if(!['inicio','lugares','proveedores','entrar','panel'].includes(h))h='inicio';
+  if(h==='panel'&&!user&&ok){location.hash='#entrar';return}
+  if(h==='entrar'&&user){location.hash='#panel';return}
+  const v=(h==='lugares'||h==='proveedores')?'lista':h;
+  document.querySelectorAll('.view').forEach(e=>e.hidden=e.id!=='v-'+v);
+  if(v==='lista'){
+    tipo=h==='lugares'?'lugar':'proveedor';
+    $('l-titulo').textContent=h==='lugares'?'Salones, quintas y espacios':'Proveedores';
+    $('f-cat').innerHTML=opts(CATS[tipo],'Todas las categorías');
+    $('f-cat').value=filt.cat||'';$('f-est').value=filt.est||'';$('f-loc').value=filt.loc||'';
+    filt={};load();
+  }
+  if(v==='panel'){$('p-mail').textContent=user.email;fillCat();resetForm();loadMine()}
+}
+
+async function load(){
+  const r=$('res');
+  if(!sb){r.innerHTML='<p>Conecta Supabase para ver resultados.</p>';return}
+  let q=sb.from('fichas').select('*').eq('tipo',tipo).eq('aprobado',true).order('creado',{ascending:false}).limit(60);
+  if($('f-cat').value)q=q.eq('categoria',$('f-cat').value);
+  if($('f-est').value)q=q.eq('provincia',$('f-est').value);
+  const l=$('f-loc').value.trim().replace(/[%,_()]/g,'');
+  if(l)q=q.ilike('localidad','%'+l+'%');
+  const {data,error}=await q;
+  if(error){r.innerHTML='<p>'+esc(error.message)+'</p>';return}
+  r.innerHTML=data.length?data.map(card).join(''):'<p>No hay resultados todavía.</p>';
+}
+function card(f){
+  const tel=f.telefono?'<p><a href="tel:'+esc(f.telefono.replace(/[^\d+]/g,''))+'">'+esc(f.telefono)+'</a></p>':'';
+  return '<div class="card"><div class="ph">'+(f.foto_url?'<img loading="lazy" alt="" src="'+esc(f.foto_url)+'">':'💍')+'</div><div class="body"><span class="tag">'+esc(f.categoria)+'</span><h3>'+esc(f.nombre)+'</h3><div class="meta">'+esc(f.localidad)+', '+esc(f.provincia)+'</div><p>'+esc(f.descripcion)+'</p>'+tel+'</div></div>';
+}
+['f-cat','f-est'].forEach(i=>$(i).onchange=load);
+$('f-loc').oninput=()=>{clearTimeout(timer);timer=setTimeout(load,300)};
+
+$('f-hero').onsubmit=e=>{e.preventDefault();filt={est:$('h-est').value,loc:$('h-loc').value};location.hash='#'+$('h-tipo').value};
+$('chips').onclick=e=>{const c=e.target.dataset.c;if(c){filt={cat:c};location.hash='#proveedores'}};
+
+// Autenticación
+$('f-auth').onsubmit=async e=>{e.preventDefault();if(!sb)return msg('a-msg','Falta conectar Supabase.');
+  const {error}=await sb.auth.signInWithPassword({email:$('a-mail').value,password:$('a-pass').value});
+  msg('a-msg',error?'Correo o contraseña incorrectos, o falta confirmar tu correo.':'')};
+$('a-up').onclick=async()=>{if(!sb)return msg('a-msg','Falta conectar Supabase.');
+  if(!$('f-auth').reportValidity())return;
+  const {error}=await sb.auth.signUp({email:$('a-mail').value,password:$('a-pass').value});
+  msg('a-msg',error?error.message:'Listo. Revisa tu correo para confirmar la cuenta y luego entra.')};
+$('p-out').onclick=async e=>{e.preventDefault();await sb.auth.signOut()};
+if(sb)sb.auth.onAuthStateChange((_e,s)=>{user=s?s.user:null;$('auth-btn').textContent=user?'Mi panel':'Entrar';$('auth-btn').href=user?'#panel':'#entrar';route()});
+
+// Panel
+function fillCat(v){$('p-cat').innerHTML=opts(CATS[$('p-tipo').value]);if(v)$('p-cat').value=v}
+$('p-tipo').onchange=()=>fillCat();
+function resetForm(){$('f-ficha').reset();$('p-id').value='';$('p-foto-url').value='';$('p-titulo').textContent='Nueva ficha';fillCat()}
+$('p-new').onclick=()=>{resetForm();msg('p-msg','')};
+async function loadMine(){
+  const {data}=await sb.from('fichas').select('*').eq('user_id',user.id).order('creado',{ascending:false});
+  mine=data||[];
+  $('mine').innerHTML=mine.length?mine.map(f=>'<div class="card"><div class="body"><span class="tag">'+(f.aprobado?'Publicada':'Pendiente de aprobación')+'</span><h3>'+esc(f.nombre)+'</h3><div class="meta">'+esc(f.categoria)+' · '+esc(f.localidad)+', '+esc(f.provincia)+'</div><p style="margin-top:10px"><button class="btn ghost" data-e="'+f.id+'">Editar</button> <button class="btn ghost" data-d="'+f.id+'">Eliminar</button></p></div></div>').join(''):'<p>Aún no tienes fichas.</p>';
+}
+$('mine').onclick=async e=>{
+  const ed=e.target.dataset.e,de=e.target.dataset.d;
+  if(ed){const f=mine.find(x=>x.id===ed);$('p-id').value=f.id;$('p-tipo').value=f.tipo;fillCat(f.categoria);$('p-nombre').value=f.nombre;$('p-est').value=f.provincia;$('p-loc').value=f.localidad;$('p-tel').value=f.telefono||'';$('p-desc').value=f.descripcion||'';$('p-foto-url').value=f.foto_url||'';$('p-titulo').textContent='Editar ficha';scrollTo(0,0)}
+  if(de&&confirm('¿Eliminar esta ficha?')){await sb.from('fichas').delete().eq('id',de);loadMine()}
+};
+$('f-ficha').onsubmit=async e=>{
+  e.preventDefault();const b=$('p-save');b.disabled=true;msg('p-msg','Guardando…');
+  try{
+    let foto=$('p-foto-url').value;const file=$('p-foto').files[0];
+    if(file){
+      if(file.size>2097152)throw new Error('La foto pesa más de 2 MB.');
+      const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'');
+      const path=user.id+'/'+Date.now()+'.'+ext;
+      const u=await sb.storage.from('fotos').upload(path,file,{contentType:file.type});
+      if(u.error)throw u.error;
+      foto=sb.storage.from('fotos').getPublicUrl(path).data.publicUrl;
+    }
+    const row={tipo:$('p-tipo').value,categoria:$('p-cat').value,nombre:$('p-nombre').value.trim(),provincia:$('p-est').value.trim(),localidad:$('p-loc').value.trim(),telefono:$('p-tel').value.trim()||null,descripcion:$('p-desc').value.trim()||null,foto_url:foto||null};
+    const id=$('p-id').value;
+    const r=id?await sb.from('fichas').update(row).eq('id',id):await sb.from('fichas').insert(row);
+    if(r.error)throw r.error;
+    resetForm();msg('p-msg','Guardado. Se publicará cuando sea aprobada.');loadMine();
+  }catch(err){msg('p-msg',err.message)}
+  b.disabled=false;
+};
+
+addEventListener('hashchange',route);
+if(!sb)route();
+</script>
+</body>
+</html>
